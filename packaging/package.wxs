@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Windows 설치 파일 (WiX 5), 네 도구 공용. 직접 빌드하지 말고 packaging\build.ps1 을 쓰세요.
+  변수: Name, Version, Summary, Comments, UpgradeCode, PathGuid, AppDir, LicenseRtf
+  UpgradeCode, PathGuid, 설치 폴더는 Python판 MSI와 같다. 그래서 Python판 위에 설치하면 그것을 대체한다.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="$(var.Name)"
+           Manufacturer="bylee5"
+           Version="$(var.Version)"
+           UpgradeCode="$(var.UpgradeCode)"
+           Scope="perMachine"
+           Language="1033">
+    <SummaryInformation Description="$(var.Name) $(var.Version) - $(var.Summary)" />
+
+    <!-- 새 버전을 설치하면 이전 버전을 자동으로 제거한다 -->
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/bylee5/$(var.Name)" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/bylee5/$(var.Name)" />
+    <Property Id="ARPCOMMENTS" Value="$(var.Comments)" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="$(var.Name)" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="$(var.Name)" Level="1">
+      <Files Directory="INSTALLFOLDER" Include="$(var.AppDir)\**" />
+
+      <!-- 설치 폴더를 시스템 PATH 끝에 추가 (제거할 때 함께 뺀다) -->
+      <Component Id="AddToPath" Directory="INSTALLFOLDER" Guid="$(var.PathGuid)">
+        <RegistryValue Root="HKLM" Key="Software\bylee5\$(var.Name)" Name="InstallDir"
+                       Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+        <Environment Id="PathEntry" Name="PATH" Value="[INSTALLFOLDER]"
+                     Action="set" Part="last" System="yes" Permanent="no" />
+      </Component>
+    </Feature>
+
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+  </Package>
+</Wix>
