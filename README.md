@@ -12,7 +12,7 @@
 | `mysqltop` | MySQL, MariaDB |
 | `mongodbtop` | MongoDB |
 
-> mongodbtop과 MariaDB 지원은 합성 데이터로만 시험했으며, 실제 서버에서는 아직 검증하지 않았습니다.
+Linux에서 PostgreSQL 17, SQL Server 2022, MySQL 8.4, MariaDB 11.4, MongoDB 4.4와 8.0(레플리카셋)으로 시험했습니다.
 
 ## 설치
 
@@ -20,16 +20,16 @@
 
 | OS | 방법 |
 |---|---|
-| Windows x64 | `mysqltop-0.2.0-x64.msi` 실행. 조용히 설치하려면 관리자 터미널에서 `msiexec /i mysqltop-0.2.0-x64.msi /qn` |
-| Linux (RPM 계열) | `sudo dnf install ./mysqltop-0.2.0-1.x86_64.rpm` (ARM은 `aarch64`) |
-| macOS, 그 밖의 Linux | `dbtop-0.2.0-<OS>-<CPU>.tar.gz`를 풀고 필요한 도구를 `/usr/local/bin`에 복사 |
+| Windows x64 | `mysqltop-0.2.1-x64.msi` 실행. 조용히 설치하려면 관리자 터미널에서 `msiexec /i mysqltop-0.2.1-x64.msi /qn` |
+| Linux (RPM 계열) | `sudo dnf install ./mysqltop-0.2.1-1.x86_64.rpm` (ARM은 `aarch64`) |
+| macOS, 그 밖의 Linux | `dbtop-0.2.1-<OS>-<CPU>.tar.gz`를 풀고 필요한 도구를 `/usr/local/bin`에 복사 |
 
 macOS는 Apple Silicon이면 `darwin-arm64`, Intel이면 `darwin-amd64`를 받으세요.
 
 ```sh
-tar xzf dbtop-0.2.0-darwin-arm64.tar.gz
+tar xzf dbtop-0.2.1-darwin-arm64.tar.gz
 sudo mkdir -p /usr/local/bin
-sudo cp dbtop-0.2.0/mysqltop /usr/local/bin/
+sudo cp dbtop-0.2.1/mysqltop /usr/local/bin/
 mysqltop --version
 ```
 
@@ -170,6 +170,8 @@ mssqltop
 mysqltop
 
 - my.cnf에서는 `[client]`의 `user`와 `password`만 읽고, `!include`는 따라가지 않습니다.
+- MariaDB는 메타데이터 락 계측이 기본으로 꺼져 있어 `L` 화면에 블로커가 나오지 않습니다. 보려면 서버 설정에
+  `performance_schema=ON`과 `performance-schema-instrument='wait/lock/metadata/sql/mdl=ON'`을 추가하세요.
 - PAM / LDAP처럼 비밀번호를 그대로 보내는 인증은 `ssl_mode`가 `REQUIRED` 이상일 때만 됩니다.
 
 mongodbtop
@@ -183,18 +185,19 @@ mongodbtop
 go build -o bin/ ./cmd/...               # 현재 OS용
 go test ./...
 ./build.ps1                              # Windows / Linux / macOS용 전부 (PowerShell 7)
-./packaging/build.ps1 -Version 0.2.0     # MSI, RPM, tar.gz → dist/ (Windows, .NET 6 이상 런타임)
+./packaging/build.ps1 -Version 0.2.1     # MSI, RPM, tar.gz → dist/ (Windows, .NET 6 이상 런타임)
 ```
 
 `golden_test.go`는 `testdata`에 기록해 둔 서버 응답으로 표와 화면을 만들어 기대한 결과와 같은지 비교합니다.
 
-실서버 테스트는 접속 주소를 주면 실행됩니다. 테이블을 만들고 세션을 종료하므로 테스트 서버에만 쓰세요 (mongo는 읽기만 합니다).
+실서버 테스트는 접속 주소를 주면 실행됩니다. 테이블을 만들고 세션을 종료하므로 테스트 서버에만 쓰세요.
 
 ```sh
 POSTGRESQLTOP_TEST_DSN="postgresql://postgres:pw@localhost:5432/postgres" go test ./internal/pg -run Live
 MSSQLTOP_TEST_SERVER="localhost,1433" MSSQLTOP_TEST_USER=sa MSSQLTOP_TEST_PASSWORD=pw go test ./internal/mssql -run Live
 MYSQLTOP_TEST_SERVER="mysql://root:pw@127.0.0.1:3306" go test ./internal/mysql -run Live
-MONGODBTOP_TEST_URI="mongodb://root:pw@127.0.0.1:27017" go test ./internal/mongo -run Live -v
+MONGODBTOP_TEST_URI="mongodb://root:pw@127.0.0.1:27017" go test ./internal/mongo -run LiveAll -v        # 읽기만
+MONGODBTOP_TEST_WRITE_URI="mongodb://127.0.0.1:27017" go test ./internal/mongo -run LiveKill -v   # 레플리카셋 프라이머리
 ```
 
 | 폴더 | 내용 |

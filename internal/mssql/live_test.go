@@ -62,6 +62,9 @@ func TestLiveAllModes(t *testing.T) {
 			t.Errorf("%s: %s", m.Title, grid.Pretty(s.status))
 		}
 	}
+	if t.Failed() {
+		return
+	}
 	// 세션 설정이 수집 동안 유지되는가
 	s := mustExec(t, c.conn, `SELECT @@LOCK_TIMEOUT AS lt, transaction_isolation_level AS iso, deadlock_priority AS dp, program_name AS app
 		FROM sys.dm_exec_sessions WHERE session_id = @@SPID`)[0][0]

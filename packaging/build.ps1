@@ -3,7 +3,7 @@
   Go판 도구 네 개의 설치 파일을 dist\ 에 만든다 (PowerShell 7, Windows).
 
 .DESCRIPTION
-  .\packaging\build.ps1 [-Version 0.2.0] [-Tool mysqltop,mongodbtop]
+  .\packaging\build.ps1 [-Version 0.2.1] [-Tool mysqltop,mongodbtop]
 
   - <도구>-<버전>-x64.msi                     Windows x64
   - <도구>-<버전>-1.x86_64.rpm, .aarch64.rpm  Linux (정적 실행 파일이라 배포판과 무관)
@@ -15,7 +15,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = "0.2.0",
+    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = "0.2.1",
     [string[]]$Tool = @("postgresqltop", "mssqltop", "mysqltop", "mongodbtop"),
     [string]$WixVersion = "5.0.2",
     [string]$NfpmVersion = "v2.49.2"
@@ -100,7 +100,7 @@ $Name $Version - innotop 스타일 실시간 모니터 ($($tools[$Name].Product)
             편집한 뒤  $Name --list
 제거        $remove
 
-사용법: https://github.com/bylee5/$Name
+사용법: https://github.com/bylee5/dbtop
 "@ + "`n"
 }
 
@@ -165,7 +165,7 @@ foreach ($name in $Tool) {
         # JSON은 YAML이기도 하다. 8진수 권한은 10진수로 적는다 (493 = 0755, 420 = 0644).
         $conf = @{
             name = $name; arch = $arch; platform = "linux"; version = $Version; release = "1"; vendor = "bylee5"; maintainer = "bylee5"
-            homepage = "https://github.com/bylee5/$name"; license = $t.License; description = "$summary`n$name shows $($t.About)"
+            homepage = "https://github.com/bylee5/dbtop"; license = $t.License; description = "$summary`n$name shows $($t.About)"
             rpm = @{ summary = $summary; compression = "gzip" }
             contents = @(
                 (& $file "$($root -replace '\\', '/')/bin/$name-linux-$arch" "/usr/bin/$name" 493 "file"),

@@ -1,6 +1,6 @@
 # Windows / Linux / macOS 실행 파일을 bin\ 에 만든다 (CGO 없이 크로스 컴파일, PowerShell 7).
-#   .\build.ps1 [-Version 0.2.0]
-param([string]$Version = "0.2.0")
+#   .\build.ps1 [-Version 0.2.1]
+param([string]$Version = "0.2.1")
 $ErrorActionPreference = "Stop"
 $saved = $env:GOOS, $env:GOARCH, $env:CGO_ENABLED
 Push-Location $PSScriptRoot

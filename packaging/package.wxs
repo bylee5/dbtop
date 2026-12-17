@@ -18,8 +18,8 @@
     <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/bylee5/$(var.Name)" />
-    <Property Id="ARPHELPLINK" Value="https://github.com/bylee5/$(var.Name)" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/bylee5/dbtop" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/bylee5/dbtop" />
     <Property Id="ARPCOMMENTS" Value="$(var.Comments)" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
