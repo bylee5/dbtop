@@ -1,0 +1,35 @@
+; oracletop 서버 목록 예시. ~/.oracletop.ini 로 복사한 뒤 수정하세요.
+;   cp oracletop.ini.example ~/.oracletop.ini && oracletop --list
+;   (Windows: Copy-Item oracletop.ini.example ~\.oracletop.ini)
+; 비밀번호는 이 파일에 쓰지 않습니다 (password 키가 있으면 오류).
+; ORACLETOP_PASSWORD_<NAME> 환경변수, password_env, ORACLE_PASSWORD, keyring, 또는 실행 시 입력으로 넘깁니다.
+;
+; 모니터링 계정 예시 (CDB 루트에서 실행. 모든 PDB를 보려면 CONTAINER_DATA가 필요합니다):
+;   CREATE USER c##monitor IDENTIFIED BY "..." CONTAINER = ALL;
+;   GRANT CREATE SESSION, SELECT_CATALOG_ROLE TO c##monitor CONTAINER = ALL;
+;   ALTER USER c##monitor SET CONTAINER_DATA = ALL CONTAINER = CURRENT;
+;   GRANT ALTER SYSTEM TO c##monitor CONTAINER = ALL;    -- 세션 종료(k), SQL 취소(x)를 쓸 때만
+
+[defaults]
+interval = 2
+user = c##monitor         ; 모든 서버의 기본 사용자
+; default = prod          ; 인자 없이 실행했을 때 접속할 서버 또는 그룹
+
+[server:prod-rac]
+server = scan.example.com:1521/SALESCDB
+groups = prod
+expand = yes              ; RAC 인스턴스마다 따로 모니터링
+
+[server:prod-dw]
+server = dw01/DWCDB
+groups = prod, analytics
+password_env = DW_PW      ; 이 서버의 비밀번호를 읽을 환경변수
+
+[server:prod-tls]
+server = db3:2484/HRCDB
+groups = prod
+options = SSL=enable;WALLET=/etc/oracletop/wallet   ; TCPS. 월렛 폴더에는 cwallet.sso가 있어야 함
+
+[server:one-pdb]
+server = db1/orclpdb1     ; PDB에 접속하면 그 PDB만 보임
+user = monitor

@@ -12,7 +12,7 @@ import (
 )
 
 // Version은 빌드할 때 -ldflags "-X dbtop/internal/pg.Version=…"로 바꿀 수 있다.
-var Version = "0.2.1"
+var Version = "0.3.0"
 
 const usageHead = `usage: postgresqltop [options] [TARGET ...]
 

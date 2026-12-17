@@ -11,25 +11,27 @@
 | `mssqltop` | Microsoft SQL Server |
 | `mysqltop` | MySQL, MariaDB |
 | `mongodbtop` | MongoDB |
+| `oracletop` | Oracle Database 19c 이상 (CDB / PDB) |
 
-Linux에서 PostgreSQL 17, SQL Server 2022, MySQL 8.4, MariaDB 11.4, MongoDB 4.4와 8.0(레플리카셋)으로 시험했습니다.
+Linux에서 PostgreSQL 17, SQL Server 2022, MySQL 8.4, MariaDB 11.4, MongoDB 4.4와 8.0(레플리카셋),
+Oracle 18c XE와 23ai Free로 시험했습니다.
 
 ## 설치
 
-[Releases](https://github.com/bylee5/dbtop/releases)에서 받으세요. 네 도구 모두 설치 방법이 같습니다.
+[Releases](https://github.com/bylee5/dbtop/releases)에서 받으세요. 모든 도구의 설치 방법이 같습니다.
 
 | OS | 방법 |
 |---|---|
-| Windows x64 | `mysqltop-0.2.1-x64.msi` 실행. 조용히 설치하려면 관리자 터미널에서 `msiexec /i mysqltop-0.2.1-x64.msi /qn` |
-| Linux (RPM 계열) | `sudo dnf install ./mysqltop-0.2.1-1.x86_64.rpm` (ARM은 `aarch64`) |
-| macOS, 그 밖의 Linux | `dbtop-0.2.1-<OS>-<CPU>.tar.gz`를 풀고 필요한 도구를 `/usr/local/bin`에 복사 |
+| Windows x64 | `mysqltop-0.3.0-x64.msi` 실행. 조용히 설치하려면 관리자 터미널에서 `msiexec /i mysqltop-0.3.0-x64.msi /qn` |
+| Linux (RPM 계열) | `sudo dnf install ./mysqltop-0.3.0-1.x86_64.rpm` (ARM은 `aarch64`) |
+| macOS, 그 밖의 Linux | `dbtop-0.3.0-<OS>-<CPU>.tar.gz`를 풀고 필요한 도구를 `/usr/local/bin`에 복사 |
 
 macOS는 Apple Silicon이면 `darwin-arm64`, Intel이면 `darwin-amd64`를 받으세요.
 
 ```sh
-tar xzf dbtop-0.2.1-darwin-arm64.tar.gz
+tar xzf dbtop-0.3.0-darwin-arm64.tar.gz
 sudo mkdir -p /usr/local/bin
-sudo cp dbtop-0.2.1/mysqltop /usr/local/bin/
+sudo cp dbtop-0.3.0/mysqltop /usr/local/bin/
 mysqltop --version
 ```
 
@@ -43,6 +45,7 @@ postgresqltop monitor@db1:5432/postgres
 mssqltop monitor@db1,1433 --trust-cert
 mysqltop monitor@db1:3306
 mongodbtop "mongodb://monitor@db1:27017/?authSource=admin"
+oracletop c##monitor@db1:1521/ORCLCDB
 ```
 
 비밀번호는 실행할 때 물어봅니다. 서버를 여러 대 주면 전체 요약 화면(`A`)으로 시작합니다.
@@ -56,28 +59,29 @@ mongodbtop "mongodb://monitor@db1:27017/?authSource=admin"
 | mssqltop | `VIEW SERVER STATE` |
 | mysqltop | `PROCESS`, `REPLICATION CLIENT`, `performance_schema`의 `SELECT` |
 | mongodbtop | `clusterMonitor` 역할 (종료는 `killop`) |
+| oracletop | `CREATE SESSION`, `SELECT_CATALOG_ROLE` (종료는 `ALTER SYSTEM`) |
 
 ## 화면
 
 대문자 키로 화면을 바꿉니다. `-m`으로 시작 화면을 고를 수 있습니다.
 
-| 키 | postgresqltop | mssqltop | mysqltop | mongodbtop |
-|---|---|---|---|---|
-| `Q` | 실행 중인 쿼리 | 실행 중인 요청 | 프로세스 목록 | 실행 중인 작업 |
-| `T` | 트랜잭션 | 트랜잭션 | InnoDB 트랜잭션 | 트랜잭션 |
-| `L` | 블로킹, 락 대기 | 블로킹, 락 대기 | 락 대기 (행, 메타데이터) | 락 대기 |
-| `W` | 대기 이벤트 | 대기 통계 | 대기 이벤트 | |
-| `S` | 시간별 상태 | 시간별 상태 | 시간별 상태 | 시간별 상태 |
-| `B` | 버퍼, 체크포인트, WAL | 메모리, 버퍼 풀 | InnoDB 버퍼 | WiredTiger 캐시 |
-| `R` | 복제 | Always On | 복제 | 복제 |
-| `I` | 테이블 I/O | 파일 I/O | 파일 I/O | |
-| `P` | 상위 쿼리 (`pg_stat_statements`) | 상위 쿼리 (플랜 캐시) | 상위 쿼리 (다이제스트) | |
-| `D` | 데이터베이스 | 데이터베이스 | 최근 교착 상태 | 데이터베이스 크기 |
-| `C` | | | 명령별 처리량 | 명령별 처리량 |
-| `O` | | | 스키마 크기 | 컬렉션별 활동 |
-| `U` | | | 사용자별 연결 | |
-| `V` | Vacuum, XID wraparound | | | |
-| `A` | 전체 서버 | 전체 서버 | 전체 서버 | 전체 서버 |
+| 키 | postgresqltop | mssqltop | mysqltop | mongodbtop | oracletop |
+|---|---|---|---|---|---|
+| `Q` | 실행 중인 쿼리 | 실행 중인 요청 | 프로세스 목록 | 실행 중인 작업 | 활성 세션 |
+| `T` | 트랜잭션 | 트랜잭션 | InnoDB 트랜잭션 | 트랜잭션 | 트랜잭션, undo |
+| `L` | 블로킹, 락 대기 | 블로킹, 락 대기 | 락 대기 (행, 메타데이터) | 락 대기 | 블로킹 (RAC 전체) |
+| `W` | 대기 이벤트 | 대기 통계 | 대기 이벤트 | | 대기 이벤트 |
+| `S` | 시간별 상태 | 시간별 상태 | 시간별 상태 | 시간별 상태 | 시간별 상태 |
+| `B` | 버퍼, 체크포인트, WAL | 메모리, 버퍼 풀 | InnoDB 버퍼 | WiredTiger 캐시 | SGA, PGA, redo, undo |
+| `R` | 복제 | Always On | 복제 | 복제 | Data Guard |
+| `I` | 테이블 I/O | 파일 I/O | 파일 I/O | | 파일 I/O |
+| `P` | 상위 쿼리 (`pg_stat_statements`) | 상위 쿼리 (플랜 캐시) | 상위 쿼리 (다이제스트) | | 상위 SQL (커서 캐시) |
+| `D` | 데이터베이스 | 데이터베이스 | 최근 교착 상태 | 데이터베이스 크기 | 테이블스페이스, TEMP, FRA |
+| `C` | | | 명령별 처리량 | 명령별 처리량 | |
+| `O` | | | 스키마 크기 | 컬렉션별 활동 | |
+| `U` | | | 사용자별 연결 | | |
+| `V` | Vacuum, XID wraparound | | | | |
+| `A` | 전체 서버 | 전체 서버 | 전체 서버 | 전체 서버 | 전체 서버 |
 
 ## 키
 
@@ -86,7 +90,7 @@ mongodbtop "mongodb://monitor@db1:27017/?authSource=admin"
 | `↑` `↓` `PgUp` `PgDn` | 행 선택 |
 | `Enter`, `e` | 선택한 행의 상세 (전체 쿼리 등). `A` 화면에서는 서버 열기 |
 | `k` | 선택한 세션 종료 (확인 후 실행) |
-| `x` | postgresqltop, mysqltop: 쿼리만 취소하고 연결은 유지. 그 밖에는 `k`와 같음 |
+| `x` | postgresqltop, mysqltop, oracletop: 쿼리만 취소하고 연결은 유지. 그 밖에는 `k`와 같음 |
 | `f`, `/` | 문자열로 거르기, `c`로 해제 |
 | `<` `>` `←` `→`, `r` | 정렬 열 변경, 순서 뒤집기 |
 | `i` | 유휴 세션과 비활성 행 표시 |
@@ -96,8 +100,8 @@ mongodbtop "mongodb://monitor@db1:27017/?authSource=admin"
 
 ## 서버 목록
 
-자주 쓰는 서버를 홈 폴더의 설정 파일(`~/.postgresqltop.ini`, `~/.mssqltop.ini`, `~/.mysqltop.ini`, `~/.mongodbtop.ini`)에
-적어 두면 이름이나 그룹으로 접속할 수 있습니다.
+자주 쓰는 서버를 홈 폴더의 설정 파일(`~/.postgresqltop.ini`, `~/.mssqltop.ini`, `~/.mysqltop.ini`, `~/.mongodbtop.ini`,
+`~/.oracletop.ini`)에 적어 두면 이름이나 그룹으로 접속할 수 있습니다.
 
 ```ini
 ; ~/.mysqltop.ini
@@ -125,7 +129,7 @@ mysqltop prod-db1         # 이름으로 접속
 mysqltop -g prod          # 그룹 전체
 ```
 
-`--expand`(설정 파일은 `expand`)는 스탠바이, 가용성 그룹 복제본, 레플리카셋 멤버처럼 연결된 서버까지 펼쳐서 보여 줍니다.
+`--expand`(설정 파일은 `expand`)는 스탠바이, 가용성 그룹 복제본, 레플리카셋 멤버, RAC 인스턴스처럼 연결된 서버까지 펼쳐서 보여 줍니다.
 
 ### 비밀번호
 
@@ -133,7 +137,7 @@ mysqltop -g prod          # 그룹 전체
 
 - `password_env`로 지정한 환경변수, 또는 `<도구>_PASSWORD_<서버 이름>` (예: `MYSQLTOP_PASSWORD_PROD_DB1`)
 - OS 키체인 (Windows 자격 증명 관리자, macOS Keychain, Linux Secret Service)
-- DB별 표준 방법 (`PGPASSWORD`, `~/.pgpass`, `MYSQL_PWD`, `~/.my.cnf`, `MSSQL_PASSWORD`, `MONGODB_PASSWORD`)
+- DB별 표준 방법 (`PGPASSWORD`, `~/.pgpass`, `MYSQL_PWD`, `~/.my.cnf`, `MSSQL_PASSWORD`, `MONGODB_PASSWORD`, `ORACLE_PASSWORD`)
 - 실행할 때 직접 입력
 
 ## Batch 출력
@@ -179,13 +183,22 @@ mongodbtop
 - `replicaSet`이 없는 단일 호스트 주소는 그 노드에 직접 접속합니다. 끄려면 `--no-direct`를 쓰세요.
 - Kerberos(`authMechanism=GSSAPI`) 인증은 지원하지 않습니다.
 
+oracletop
+
+- Diagnostics Pack과 Tuning Pack이 필요한 뷰(ASH, AWR, SQL Monitor)는 조회하지 않습니다.
+- CDB 루트에 공통 사용자(`c##…`)로 접속하면 모든 PDB가, PDB에 접속하면 그 PDB만 보입니다. 계정을 만드는 SQL은
+  [oracletop.ini.example](packaging/ini/oracletop.ini.example)에 있습니다. `CONTAINER_DATA`를 주지 않으면 루트의 세션만 보입니다.
+- `tnsnames.ora`는 읽지 않습니다. `host:port/service` 또는 `host:port:SID`로 접속하세요.
+- `options`에는 `SSL`, `SSL VERIFY`, `WALLET`(TCPS), `ENCRYPTION`, `DATA INTEGRITY`(네이티브 암호화), `PROXY CLIENT NAME` 등을 쓸 수 있습니다.
+- RAC(`--expand`), Data Guard, TCPS와 월렛, OS 인증은 실제 환경에서 시험하지 못했습니다.
+
 ## 개발
 
 ```sh
 go build -o bin/ ./cmd/...               # 현재 OS용
 go test ./...
 ./build.ps1                              # Windows / Linux / macOS용 전부 (PowerShell 7)
-./packaging/build.ps1 -Version 0.2.1     # MSI, RPM, tar.gz → dist/ (Windows, .NET 6 이상 런타임)
+./packaging/build.ps1 -Version 0.3.0     # MSI, RPM, tar.gz → dist/ (Windows, .NET 6 이상 런타임)
 ```
 
 `golden_test.go`는 `testdata`에 기록해 둔 서버 응답으로 표와 화면을 만들어 기대한 결과와 같은지 비교합니다.
@@ -198,14 +211,15 @@ MSSQLTOP_TEST_SERVER="localhost,1433" MSSQLTOP_TEST_USER=sa MSSQLTOP_TEST_PASSWO
 MYSQLTOP_TEST_SERVER="mysql://root:pw@127.0.0.1:3306" go test ./internal/mysql -run Live
 MONGODBTOP_TEST_URI="mongodb://root:pw@127.0.0.1:27017" go test ./internal/mongo -run LiveAll -v        # 읽기만
 MONGODBTOP_TEST_WRITE_URI="mongodb://127.0.0.1:27017" go test ./internal/mongo -run LiveKill -v   # 레플리카셋 프라이머리
+ORACLETOP_TEST_SERVER="oracle://system:pw@localhost:1521/FREE" go test ./internal/oracle -run Live
 ```
 
 | 폴더 | 내용 |
 |---|---|
 | `internal/grid` | 값 포맷, 범용 테이블, TSV |
 | `internal/core` | 키 처리, 화면 렌더링, 서버별 수집, batch, 설정 파일, 비밀번호 (모든 도구 공용) |
-| `internal/sqlconn` | 여러 결과 집합을 읽는 database/sql 연결 (mssql, mysql) |
-| `internal/pg`, `mssql`, `mysql`, `mongo` | DB별 SQL, 수집, 화면 정의, 설정, CLI |
+| `internal/sqlconn` | 여러 결과 집합을 읽는 database/sql 연결 (mssql, mysql, oracle) |
+| `internal/pg`, `mssql`, `mysql`, `mongo`, `oracle` | DB별 SQL, 수집, 화면 정의, 설정, CLI |
 
 새 도구는 `core.Spec`, `core.Server`, `core.Collector`를 구현하면 됩니다.
 

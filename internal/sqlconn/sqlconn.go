@@ -52,8 +52,8 @@ func (c *Conn) Close() {
 }
 
 // Query는 문장(배치)을 실행해 결과 집합을 모두 읽는다.
-func (c *Conn) Query(ctx context.Context, text string) ([][]*grid.Doc, error) {
-	rows, err := c.c.QueryContext(ctx, text)
+func (c *Conn) Query(ctx context.Context, text string, args ...any) ([][]*grid.Doc, error) {
+	rows, err := c.c.QueryContext(ctx, text, args...)
 	if err != nil {
 		return nil, err
 	}

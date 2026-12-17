@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Go판 도구 네 개의 설치 파일을 dist\ 에 만든다 (PowerShell 7, Windows).
+  모든 도구의 설치 파일을 dist\ 에 만든다 (PowerShell 7, Windows).
 
 .DESCRIPTION
-  .\packaging\build.ps1 [-Version 0.2.1] [-Tool mysqltop,mongodbtop]
+  .\packaging\build.ps1 [-Version 0.3.0] [-Tool mysqltop,mongodbtop]
 
   - <도구>-<버전>-x64.msi                     Windows x64
   - <도구>-<버전>-1.x86_64.rpm, .aarch64.rpm  Linux (정적 실행 파일이라 배포판과 무관)
@@ -15,15 +15,15 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = "0.2.1",
-    [string[]]$Tool = @("postgresqltop", "mssqltop", "mysqltop", "mongodbtop"),
+    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = "0.3.0",
+    [string[]]$Tool = @("postgresqltop", "mssqltop", "mysqltop", "mongodbtop", "oracletop"),
     [string]$WixVersion = "5.0.2",
     [string]$NfpmVersion = "v2.49.2"
 )
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
-# UpgradeCode, PathGuid는 Python판과 같아야 하며 절대 바꾸지 않는다.
+# UpgradeCode, PathGuid는 이미 설치된 버전을 찾는 값이므로 절대 바꾸지 않는다.
 # License는 실행 파일에 들어가는 모듈의 라이선스까지 합친 것이다 (아래에서 전문을 모은다).
 $tools = @{
     postgresqltop = @{
@@ -45,6 +45,11 @@ $tools = @{
         Upgrade = "D0F7C949-16C8-4534-B742-AF680E436809"; Path = "6E0B4F8C-2F0B-4C55-9C1E-3E7B0E5D2A11"
         Product = "MongoDB"; Note = " Unrelated to MongoDB's mongotop."; License = "MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause"
         About = "running operations (with kill), transactions, lock waits, command rates, WiredTiger cache, replication, collection activity and an all-servers overview. Unrelated to the mongotop tool and does not conflict with it."
+    }
+    oracletop = @{
+        Upgrade = "C590D6E8-78E9-459E-8650-7A333AA032D1"; Path = "50720CF2-F05A-4E43-A6E8-85F4A27B71DD"
+        Product = "Oracle Database"; Note = ""; License = "MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause"
+        About = "active sessions (kill / cancel SQL), open transactions, blocking chains, wait events, SGA / PGA / redo, Data Guard, file I/O, top SQL, tablespaces and an all-servers overview. Oracle Client is not needed, and Diagnostics Pack views are not used."
     }
 }
 
@@ -92,7 +97,7 @@ function Get-Readme([string]$Name, [bool]$Windows) {
     return @"
 $Name $Version - innotop 스타일 실시간 모니터 ($($tools[$Name].Product))
 
-실행 파일 하나로 동작하며 Python이나 DB 클라이언트가 필요 없습니다.
+실행 파일 하나로 동작하며 DB 클라이언트가 필요 없습니다.
 
 실행        새 터미널에서  $Name
 옵션        $Name --help   (화면 안에서는 ? 키)
